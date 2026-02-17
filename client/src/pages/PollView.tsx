@@ -1,13 +1,39 @@
 import { useState, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
 import { usePollStore } from "@/lib/store";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Check, Share2, Clock, AlertTriangle, ArrowLeft } from "lucide-react";
+import { Check, Share2, Clock, AlertTriangle, ArrowLeft, Trophy } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { clsx } from "clsx";
+
+const AnimatedNumber = ({ value }: { value: number }) => {
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    let start = displayValue;
+    const end = value;
+    const duration = 1000;
+    const startTime = performance.now();
+
+    const animate = (currentTime: number) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const current = Math.floor(start + (end - start) * progress);
+      setDisplayValue(current);
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    };
+
+    requestAnimationFrame(animate);
+  }, [value]);
+
+  return <span>{displayValue}</span>;
+};
 
 export default function PollView() {
   const [match, params] = useRoute("/poll/:id");
@@ -24,8 +50,8 @@ export default function PollView() {
   useEffect(() => {
     if (!poll) {
       toast({
-        title: "Error 404",
-        description: "Poll sequence not found.",
+        title: "SYSTEM ERROR",
+        description: "Poll sequence not found in database.",
         variant: "destructive"
       });
       setLocation("/dashboard");
@@ -37,20 +63,18 @@ export default function PollView() {
   const handleVote = () => {
     if (selectedOptions.length === 0) return;
     
-    // Simulate API call
     selectedOptions.forEach(optId => vote(poll.id, optId));
     
     setHasVoted(true);
     setShowResults(true);
     toast({
-      title: "Vote Recorded",
-      description: "Data synced to main terminal.",
+      title: "VOTE REGISTERED",
+      description: "Data synchronized across neural network.",
     });
   };
 
   const toggleOption = (id: string) => {
     if (hasVoted) return;
-    
     if (poll.allowMultiple) {
       setSelectedOptions(prev => 
         prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
@@ -60,202 +84,185 @@ export default function PollView() {
     }
   };
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    toast({
-      title: "Link Copied",
-      description: "Ready to share via secure channels.",
-    });
-  };
-
-  // Prepare data for chart
-  const chartData = poll.options.map(opt => ({
-    name: opt.text,
-    votes: opt.votes,
-    fullData: opt
-  }));
-
   const COLORS = ['#00f0ff', '#8a2be2', '#ff00ff', '#00ff9f', '#ffcc00'];
+  const maxVotes = Math.max(...poll.options.map(o => o.votes), 1);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <Button 
-        variant="ghost" 
-        onClick={() => setLocation("/dashboard")}
-        className="text-muted-foreground hover:text-white mb-4"
-      >
-        <ArrowLeft className="w-4 h-4 mr-2" /> Back to Dashboard
-      </Button>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Poll Card */}
-        <motion.div 
-          className="lg:col-span-2"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+      <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
+        <Button 
+          variant="ghost" 
+          onClick={() => setLocation("/dashboard")}
+          className="text-muted-foreground hover:text-primary transition-colors group"
         >
-          <Card className="glass-panel border-white/10 bg-black/40 overflow-hidden min-h-[500px] flex flex-col">
-            <CardHeader className="relative overflow-hidden pb-8">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
+          <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" /> 
+          RETURN TO MISSION CONTROL
+        </Button>
+      </motion.div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <Card className="glass-panel border-white/10 bg-black/60 overflow-hidden tech-card group">
+            <div className="scan-line" />
+            <CardHeader className="relative pb-8 border-b border-white/5">
               <div className="flex justify-between items-start gap-4">
-                <CardTitle className="text-2xl md:text-3xl font-display leading-snug text-white">
+                <CardTitle className="text-3xl md:text-4xl font-display leading-tight text-white neon-text">
                   {poll.question}
                 </CardTitle>
-                <div className={`px-3 py-1 rounded text-xs font-mono border ${poll.status === 'active' ? 'border-primary/50 text-primary bg-primary/10' : 'border-red-500/50 text-red-500 bg-red-500/10'}`}>
-                  {poll.status === 'active' ? 'LIVE' : 'CLOSED'}
-                </div>
-              </div>
-              <div className="flex items-center gap-4 text-xs font-mono text-muted-foreground mt-4">
-                <span className="flex items-center gap-1">
-                  <Clock className="w-3 h-3" /> {new Date(poll.createdAt).toLocaleDateString()}
-                </span>
-                <span className="flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3" /> ID: {poll.id}
-                </span>
+                <motion.div 
+                  animate={{ scale: [1, 1.1, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="px-3 py-1 rounded font-mono text-xs border border-primary/50 text-primary bg-primary/10 shadow-[0_0_10px_rgba(0,240,255,0.2)]"
+                >
+                  LIVE_FEED
+                </motion.div>
               </div>
             </CardHeader>
 
-            <CardContent className="flex-1 space-y-4">
-              {!showResults ? (
-                // VOTING INTERFACE
-                <div className="space-y-3">
-                  {poll.options.map((option) => {
-                    const isSelected = selectedOptions.includes(option.id);
-                    return (
-                      <motion.div
-                        key={option.id}
-                        whileHover={{ scale: 1.01, x: 5 }}
-                        whileTap={{ scale: 0.99 }}
-                        onClick={() => toggleOption(option.id)}
-                        className={clsx(
-                          "relative p-4 rounded-md border cursor-pointer transition-all duration-200 group overflow-hidden",
-                          isSelected 
-                            ? "border-primary bg-primary/10 shadow-[0_0_15px_rgba(0,240,255,0.2)]" 
-                            : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
-                        )}
-                      >
-                        <div className="flex items-center justify-between relative z-10">
-                          <span className={clsx(
-                            "font-medium text-lg",
-                            isSelected ? "text-white" : "text-muted-foreground group-hover:text-white"
-                          )}>
-                            {option.text}
-                          </span>
-                          {isSelected && (
-                            <motion.div
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-black"
-                            >
-                              <Check className="w-4 h-4" />
-                            </motion.div>
+            <CardContent className="pt-8 space-y-4">
+              <AnimatePresence mode="wait">
+                {!showResults ? (
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="space-y-4"
+                  >
+                    {poll.options.map((option, idx) => {
+                      const isSelected = selectedOptions.includes(option.id);
+                      return (
+                        <motion.div
+                          key={option.id}
+                          initial={{ x: -20, opacity: 0 }}
+                          animate={{ x: 0, opacity: 1 }}
+                          transition={{ delay: idx * 0.1 }}
+                          onClick={() => toggleOption(option.id)}
+                          className={clsx(
+                            "relative p-6 rounded-lg border-2 cursor-pointer transition-all duration-300 group overflow-hidden",
+                            isSelected 
+                              ? "border-primary bg-primary/10 shadow-[0_0_20px_rgba(0,240,255,0.2)]" 
+                              : "border-white/10 bg-white/5 hover:border-white/30 hover:bg-white/10"
                           )}
+                        >
+                          <div className="flex items-center justify-between relative z-10">
+                            <span className={clsx(
+                              "font-display text-xl tracking-wide transition-colors",
+                              isSelected ? "text-white" : "text-muted-foreground group-hover:text-white"
+                            )}>
+                              {option.text}
+                            </span>
+                            {isSelected && (
+                              <motion.div
+                                initial={{ scale: 0, rotate: -90 }}
+                                animate={{ scale: 1, rotate: 0 }}
+                                className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-black shadow-lg"
+                              >
+                                <Check className="w-5 h-5 stroke-[3px]" />
+                              </motion.div>
+                            )}
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </motion.div>
+                ) : (
+                  <motion.div 
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="space-y-6"
+                  >
+                    {poll.options.map((option, idx) => {
+                      const percent = poll.totalVotes > 0 ? (option.votes / poll.totalVotes) * 100 : 0;
+                      const isLeader = option.votes === maxVotes && poll.totalVotes > 0;
+                      return (
+                        <div key={option.id} className="space-y-2">
+                          <div className="flex justify-between items-center px-1">
+                            <span className={clsx("font-display text-lg flex items-center gap-2", isLeader ? "text-primary" : "text-white")}>
+                              {isLeader && <Trophy className="w-4 h-4" />} {option.text}
+                            </span>
+                            <span className="font-mono text-primary">
+                              <AnimatedNumber value={Math.round(percent)} />%
+                            </span>
+                          </div>
+                          <div className="h-4 bg-white/5 rounded-full overflow-hidden border border-white/10 p-[2px]">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: `${percent}%` }}
+                              transition={{ duration: 1.5, ease: "circOut" }}
+                              className={clsx(
+                                "h-full rounded-full relative",
+                                isLeader ? "bg-primary" : "bg-white/30"
+                              )}
+                            >
+                              {isLeader && (
+                                <motion.div 
+                                  animate={{ opacity: [0.5, 1, 0.5] }}
+                                  transition={{ duration: 1, repeat: Infinity }}
+                                  className="absolute inset-0 bg-white/20 blur-sm"
+                                />
+                              )}
+                            </motion.div>
+                          </div>
                         </div>
-                        {isSelected && (
-                          <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent pointer-events-none" />
-                        )}
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              ) : (
-                // RESULTS INTERFACE
-                <div className="h-[300px] w-full mt-4">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} layout="vertical" margin={{ left: 0 }}>
-                      <XAxis type="number" hide />
-                      <YAxis 
-                        dataKey="name" 
-                        type="category" 
-                        width={100}
-                        tick={{ fill: '#aaa', fontSize: 12, fontFamily: 'Rajdhani' }} 
-                      />
-                      <Tooltip 
-                        contentStyle={{ backgroundColor: '#0a0a0f', borderColor: '#333' }}
-                        itemStyle={{ color: '#fff' }}
-                        cursor={{ fill: 'rgba(255,255,255,0.05)' }}
-                      />
-                      <Bar dataKey="votes" radius={[0, 4, 4, 0]}>
-                        {chartData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </CardContent>
 
-            <CardFooter className="border-t border-white/10 pt-6 flex justify-between">
+            <CardFooter className="pt-10 pb-8 flex flex-col items-center gap-4">
               {!showResults ? (
                 <Button 
                   size="lg" 
-                  className="w-full bg-primary text-black font-bold font-display tracking-widest hover:bg-primary/80"
+                  className="w-full max-w-sm h-14 bg-primary text-black font-black font-display tracking-[0.2em] hover:bg-primary/80 hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(0,240,255,0.3)]"
                   onClick={handleVote}
                   disabled={selectedOptions.length === 0}
                 >
-                  CONFIRM SELECTION
+                  TRANSMIT VOTE
                 </Button>
               ) : (
-                <div className="w-full text-center space-y-2">
-                  <p className="text-primary font-mono animate-pulse">VOTE REGISTERED SUCCESSFULLY</p>
-                  <Button variant="outline" className="w-full border-white/10" onClick={() => setShowResults(false)}>
-                    Back to Vote (Dev Mode)
-                  </Button>
-                </div>
+                <motion.p 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-primary font-mono tracking-widest text-sm animate-pulse"
+                >
+                  // DATA STREAM SYNCHRONIZED
+                </motion.p>
               )}
             </CardFooter>
           </Card>
-        </motion.div>
+        </div>
 
-        {/* Sidebar Info */}
-        <motion.div 
-          className="space-y-6"
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card className="glass-panel border-white/10 bg-black/40">
+        <div className="space-y-6">
+          <Card className="glass-panel border-white/10 bg-black/60 tech-card group">
             <CardHeader>
-              <CardTitle className="text-sm font-mono text-muted-foreground uppercase tracking-widest">
-                System Metadata
+              <CardTitle className="text-xs font-mono text-primary/60 uppercase tracking-[0.3em]">
+                NEURAL_STATS
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex justify-between items-center py-2 border-b border-white/5">
-                <span className="text-sm">Total Votes</span>
-                <span className="text-xl font-display text-primary">{poll.totalVotes}</span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-white/5">
-                <span className="text-sm">Status</span>
-                <span className="text-sm font-mono text-green-400">ACTIVE</span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-white/5">
-                <span className="text-sm">Security</span>
-                <span className="text-sm font-mono text-secondary">ENCRYPTED</span>
+            <CardContent className="space-y-6">
+              <div className="text-center p-6 bg-white/5 rounded-lg border border-white/5 group-hover:border-primary/20 transition-colors">
+                <p className="text-xs font-mono text-muted-foreground mb-2">AGGREGATED DATA</p>
+                <div className="text-5xl font-display text-white neon-text">
+                  <AnimatedNumber value={poll.totalVotes} />
+                </div>
+                <p className="text-[10px] font-mono text-primary/50 mt-2">VOTES RECORDED</p>
               </div>
               
-              <div className="pt-4">
-                <Button 
-                  variant="outline" 
-                  className="w-full border-primary/30 text-primary hover:bg-primary/10"
-                  onClick={copyLink}
-                >
-                  <Share2 className="w-4 h-4 mr-2" /> SHARE ACCESS KEY
-                </Button>
-              </div>
+              <Button 
+                variant="outline" 
+                className="w-full border-primary/30 text-primary hover:bg-primary hover:text-black font-mono tracking-wider transition-all"
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  toast({ title: "UPLINK COPIED", description: "Secure link ready for distribution." });
+                }}
+              >
+                <Share2 className="w-4 h-4 mr-2" /> BROADCAST LINK
+              </Button>
             </CardContent>
           </Card>
-
-          <Card className="glass-panel border-white/10 bg-gradient-to-b from-primary/5 to-transparent">
-            <CardContent className="pt-6 text-center">
-               <div className="w-32 h-32 mx-auto bg-white/10 rounded-lg flex items-center justify-center mb-4 border border-white/20">
-                 <span className="font-mono text-xs text-muted-foreground">QR CODE GEN</span>
-               </div>
-               <p className="text-xs font-mono text-muted-foreground">Scan for mobile terminal access</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+        </div>
       </div>
     </div>
   );
