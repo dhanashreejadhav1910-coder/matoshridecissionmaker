@@ -1,0 +1,266 @@
+
+
+Build a production-ready, fully functional, modular, full-stack real-time polling platform for engineering students of **Matoshri College of Engineering and Research Center**.
+
+Project Name: **Matoshri Decision Engine (MDE)**
+
+The platform must be cleanly structured, database-driven, secure, real-time enabled, and fully runnable on Replit without manual restructuring.
+
+---
+
+# ⚠️ STRICT REQUIREMENTS (DO NOT IGNORE)
+
+1. Follow modular architecture.
+2. Use Flask with Blueprints.
+3. Use MySQL (NOT SQLite).
+4. Use Flask-SocketIO for real-time.
+5. Separate backend, frontend, models, and configuration.
+6. Provide complete working code.
+7. Include requirements.txt.
+8. Include .env configuration example.
+9. Include MySQL schema creation SQL.
+10. Code must run on Replit without structural modification.
+
+Do NOT generate partial code.
+Do NOT skip files.
+Do NOT compress everything into one file.
+
+---
+
+# 🏗 TECH STACK (MANDATORY)
+
+Backend:
+
+* Python 3.11+
+* Flask
+* Flask-SocketIO
+* Flask-MySQLdb (or mysql-connector)
+* Blueprints architecture
+* RESTful APIs
+
+Database:
+
+* MySQL
+* Normalized relational schema
+* Foreign key constraints
+* Indexed relationships
+
+Frontend:
+
+* HTML5
+* CSS3
+* Bootstrap 5
+* Vanilla JavaScript (ES6)
+* Fetch API (AJAX)
+* Socket.IO client
+* Chart.js (animated live charts)
+
+---
+
+# 📁 REQUIRED PROJECT STRUCTURE
+
+/app
+  /**init**.py
+  /models/
+    poll_model.py
+  /routes/
+    poll_routes.py
+  /static/
+    /css/
+    /js/
+    /images/
+  /templates/
+    base.html
+    index.html
+    create_poll.html
+    vote.html
+    dashboard.html
+config.py
+run.py
+requirements.txt
+.env.example
+
+---
+
+# 🎯 CORE FUNCTIONALITY
+
+## 1️⃣ Create Poll (No Login Required)
+
+Form fields:
+
+* Poll question
+* Dynamic options (add/remove)
+* Anonymous toggle
+* Optional expiration timer
+* Multiple vote toggle
+
+After submission:
+
+* Generate unique poll ID (UUID)
+* Save to MySQL
+* Generate shareable link
+* Generate QR code
+* Redirect to dashboard
+
+---
+
+## 2️⃣ Vote System
+
+* Fetch poll using poll ID
+* Display options as interactive cards
+* Prevent duplicate voting using:
+
+  * IP tracking
+  * Session storage
+* Submit vote using AJAX
+* Emit real-time update using WebSocket
+* Show vote success animation
+
+---
+
+## 3️⃣ Real-Time Results
+
+* Use Flask-SocketIO
+* Update results live without refresh
+* Animated percentage bars
+* Chart.js animated graph
+* Live vote counter
+* Auto-close poll when expired
+
+---
+
+## 4️⃣ Dashboard
+
+* Show:
+
+  * Active polls
+  * Closed polls
+  * Total votes per poll
+* Manual close option
+* Delete poll option
+* Analytics summary view
+
+---
+
+# 🗄 MYSQL DATABASE STRUCTURE
+
+Provide full SQL CREATE TABLE statements.
+
+Tables:
+
+polls
+
+* id (VARCHAR UUID) PRIMARY KEY
+* question TEXT
+* is_anonymous BOOLEAN
+* allow_multiple BOOLEAN
+* created_at DATETIME
+* expires_at DATETIME
+* status VARCHAR(20)
+
+options
+
+* id INT AUTO_INCREMENT PRIMARY KEY
+* poll_id VARCHAR FOREIGN KEY
+* option_text VARCHAR(255)
+
+votes
+
+* id INT AUTO_INCREMENT PRIMARY KEY
+* poll_id VARCHAR FOREIGN KEY
+* option_id INT FOREIGN KEY
+* voter_identifier VARCHAR(255)
+* voted_at DATETIME
+
+Add indexes on poll_id and option_id.
+
+---
+
+# 🎨 UI / DESIGN REQUIREMENTS
+
+Theme: Dark futuristic engineering interface.
+
+Target audience: Engineering students of Matoshri College of Engineering and Research Center.
+
+Visual Requirements:
+
+* Animated background grid
+* Floating geometric/circuit elements
+* Subtle neon glow accents
+* Glassmorphism cards
+* Smooth fade/slide transitions
+* Animated buttons
+* Hover glow effects
+* Responsive layout (mobile-first)
+* Clean typography
+
+Hero Section Text:
+“Make Decisions in Seconds — Engineered for Matoshri.”
+
+CTA Button:
+Create Poll
+
+Animations must be smooth and optimized.
+
+Do NOT overuse heavy animation libraries.
+
+---
+
+# 🔐 SECURITY REQUIREMENTS
+
+* Input validation
+* SQL injection prevention
+* CSRF protection
+* Escape outputs
+* Prevent duplicate voting
+* Proper error handling
+* Use environment variables for DB credentials
+
+---
+
+# ⚡ PERFORMANCE REQUIREMENTS
+
+* Optimized queries
+* Minimal blocking operations
+* Efficient WebSocket handling
+* Clean JSON API responses
+* No unnecessary reloads
+
+---
+
+# 📦 OUTPUT MUST INCLUDE
+
+1. All backend files
+2. All frontend templates
+3. CSS and JS files
+4. MySQL schema
+5. requirements.txt
+6. .env example
+7. Step-by-step Replit setup instructions
+
+Ensure the project runs immediately after:
+
+* Installing requirements
+* Setting environment variables
+* Running run.py
+
+---
+
+# 🎯 FINAL EXPECTATION
+
+The final product must:
+
+* Be fully functional end-to-end
+* Have working real-time updates
+* Be visually technical and modern
+* Follow clean modular architecture
+* Be suitable for demo at Matoshhri College of Engineering and Research Center
+* Look like a professional SaaS product
+
+Generate complete code now.
+
+---
+
+
+
+
